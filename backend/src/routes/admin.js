@@ -46,14 +46,16 @@ router.patch('/users/:id/status', async (req, res) => {
   if (req.params.id === req.user.id) {
     return res.status(400).json({ error: 'You cannot change your own Admin status.' });
   }
+  const approvedAt = status === 'APPROVED' ? new Date() : null;
+
   const { rows } = await db.query(
-    `UPDATE users
-     SET status = $1,
-         approved_at = CASE WHEN $1::varchar = 'APPROVED' THEN COALESCE(approved_at, NOW()) ELSE approved_at END
-     WHERE id = $2
-     RETURNING id, email, status, approved_at`,
-    [status, req.params.id]
-  );
+  `UPDATE users
+   SET status = $1,
+       approved_at = COALESCE(approved_at, $2)
+   WHERE id = $3
+   RETURNING id, email, status, approved_at`,
+  [status, approvedAt, req.params.id]
+);
   res.json(rows[0]);
 });
 
@@ -63,13 +65,15 @@ router.patch('/users/:id/plan', async (req, res) => {
   if (!['FREE', 'PAID'].includes(plan)) {
     return res.status(400).json({ error: 'Plan must be FREE or PAID.' });
   }
+  const activatedAt = plan === 'PAID' ? new Date() : null;
+
   const { rows } = await db.query(
-    `UPDATE users
-     SET plan = $1, plan_activated_at = CASE WHEN $1::varchar = 'PAID' THEN NOW() ELSE NULL END
-     WHERE id = $2
-     RETURNING id, email, plan, plan_activated_at`,
-    [plan, req.params.id]
-  );
+  `UPDATE users
+   SET plan = $1, plan_activated_at = $2
+   WHERE id = $3
+   RETURNING id, email, plan, plan_activated_at`,
+  [plan, activatedAt, req.params.id]
+);
   res.json(rows[0]);
 });
 

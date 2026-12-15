@@ -29,13 +29,14 @@ router.post('/register', async (req, res) => {
     const plan = isAdmin ? 'PAID' : 'FREE';
     const status = isAdmin ? 'APPROVED' : 'PENDING';
     const hash = await bcrypt.hash(password, 10);
+    const approvedAt = status === 'APPROVED' ? new Date() : null;
 
-    const { rows } = await db.query(
-      `INSERT INTO users (email, password_hash, role, plan, status, approved_at, last_login_at)
-       VALUES ($1, $2, $3, $4, $5, CASE WHEN $5::varchar = 'APPROVED' THEN NOW() ELSE NULL END, NOW())
-       RETURNING id, email, role, plan, status`,
-      [normalizedEmail, hash, role, plan, status]
-    );
+  const { rows } = await db.query(
+    `INSERT INTO users (email, password_hash, role, plan, status, approved_at, last_login_at)
+    VALUES ($1, $2, $3, $4, $5, $6, NOW())
+    RETURNING id, email, role, plan, status`,
+    [normalizedEmail, hash, role, plan, status, approvedAt]
+  );
     const user = rows[0];
 
     await db.query(
@@ -124,11 +125,13 @@ router.post('/google', async (req, res) => {
       const role = isAdmin ? 'ADMIN' : 'USER';
       const plan = isAdmin ? 'PAID' : 'FREE';
       const status = isAdmin ? 'APPROVED' : 'PENDING';
-      const inserted = await db.query(
+      const approvedAt = status === 'APPROVED' ? new Date() : null;
+
+     const inserted = await db.query(
         `INSERT INTO users (email, google_id, role, plan, status, approved_at, last_login_at)
-         VALUES ($1, $2, $3, $4, $5, CASE WHEN $5 = 'APPROVED' THEN NOW() ELSE NULL END, NOW())
-         RETURNING id, email, role, plan, status`,
-        [email, googleId, role, plan, status]
+        VALUES ($1, $2, $3, $4, $5, $6, NOW())
+        RETURNING id, email, role, plan, status`,
+        [email, googleId, role, plan, status, approvedAt]
       );
       user = inserted.rows[0];
       await db.query(
