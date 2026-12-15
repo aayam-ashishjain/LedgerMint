@@ -3,7 +3,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 const db = require('../db');
-const { authenticate } = require('../middleware/auth');
+const { authenticate, DEFAULT_ADMIN_EMAIL } = require('../middleware/auth');
 
 const router = express.Router();
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
@@ -24,16 +24,17 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ error: 'Valid email and password (min 6 chars) required.' });
     }
     const normalizedEmail = email.trim().toLowerCase();
-    const role = (process.env.ADMIN_EMAIL && normalizedEmail === process.env.ADMIN_EMAIL.toLowerCase())
-      ? 'ADMIN' : 'USER';
-    const plan = role === 'ADMIN' ? 'PAID' : 'FREE';
+    const isAdmin = normalizedEmail === DEFAULT_ADMIN_EMAIL;
+    const role = isAdmin ? 'ADMIN' : 'USER';
+    const plan = isAdmin ? 'PAID' : 'FREE';
+    const status = isAdmin ? 'APPROVED' : 'PENDING';
     const hash = await bcrypt.hash(password, 10);
 
     const { rows } = await db.query(
-      `INSERT INTO users (email, password_hash, role, plan)
-       VALUES ($1, $2, $3, $4)
-       RETURNING id, email, role, plan`,
-      [normalizedEmail, hash, role, plan]
+      `INSERT INTO users (email, password_hash, role, plan, status, approved_at, last_login_at)
+       VALUES ($1, $2, $3, $4, $5, CASE WHEN $5 = 'APPROVED' THEN NOW() ELSE NULL END, NOW())
+       RETURNING id, email, role, plan, status`,
+      [normalizedEmail, hash, role, plan, status]
     );
     const user = rows[0];
 
@@ -43,8 +44,15 @@ router.post('/register', async (req, res) => {
       [user.id, firm_name || 'My Practice', normalizedEmail]
     );
 
-    const token = signToken(user);
-    res.status(201).json({ token, user });
+    if (user.status !== 'APPROVED') {
+      return res.status(201).json({
+        pending: true,
+        message: 'Registration received! Your firm setup is awaiting Admin approval.',
+        user
+      });
+    }
+
+    res.status(201).json({ token: signToken(user), user });
   } catch (err) {
     if (err.code === '23505') {
       return res.status(409).json({ error: 'An account with this email already exists.' });
@@ -67,7 +75,27 @@ router.post('/login', async (req, res) => {
     if (!valid) {
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
-    const user = { id: rows[0].id, email: rows[0].email, role: rows[0].role, plan: rows[0].plan };
+
+    // Auto-elevate configured admin email if needed
+    let row = rows[0];
+    if (normalizedEmail === DEFAULT_ADMIN_EMAIL && (row.role !== 'ADMIN' || row.status !== 'APPROVED')) {
+      const updated = await db.query(
+        `UPDATE users SET role = 'ADMIN', plan = 'PAID', status = 'APPROVED', approved_at = NOW()
+         WHERE id = $1 RETURNING *`,
+        [row.id]
+      );
+      row = updated.rows[0];
+    }
+
+    if (row.role !== 'ADMIN' && row.status === 'PENDING') {
+      return res.status(403).json({ error: 'Your firm setup is pending Admin approval. Please contact +91 9315364374.' });
+    }
+    if (row.role !== 'ADMIN' && row.status === 'SUSPENDED') {
+      return res.status(403).json({ error: 'Your account has been suspended by Admin.' });
+    }
+
+    await db.query('UPDATE users SET last_login_at = NOW() WHERE id = $1', [row.id]);
+    const user = { id: row.id, email: row.email, role: row.role, plan: row.plan, status: row.status };
     res.json({ token: signToken(user), user });
   } catch (err) {
     console.error(err);
@@ -88,17 +116,19 @@ router.post('/google', async (req, res) => {
     const payload = ticket.getPayload();
     const email = payload.email.toLowerCase();
     const googleId = payload.sub;
+    const isAdmin = email === DEFAULT_ADMIN_EMAIL;
 
-    let { rows } = await db.query('SELECT id, email, role, plan FROM users WHERE email = $1', [email]);
+    let { rows } = await db.query('SELECT id, email, role, plan, status FROM users WHERE email = $1', [email]);
     let user;
     if (!rows.length) {
-      const role = (process.env.ADMIN_EMAIL && email === process.env.ADMIN_EMAIL.toLowerCase())
-        ? 'ADMIN' : 'USER';
-      const plan = role === 'ADMIN' ? 'PAID' : 'FREE';
+      const role = isAdmin ? 'ADMIN' : 'USER';
+      const plan = isAdmin ? 'PAID' : 'FREE';
+      const status = isAdmin ? 'APPROVED' : 'PENDING';
       const inserted = await db.query(
-        `INSERT INTO users (email, google_id, role, plan)
-         VALUES ($1, $2, $3, $4) RETURNING id, email, role, plan`,
-        [email, googleId, role, plan]
+        `INSERT INTO users (email, google_id, role, plan, status, approved_at, last_login_at)
+         VALUES ($1, $2, $3, $4, $5, CASE WHEN $5 = 'APPROVED' THEN NOW() ELSE NULL END, NOW())
+         RETURNING id, email, role, plan, status`,
+        [email, googleId, role, plan, status]
       );
       user = inserted.rows[0];
       await db.query(
@@ -108,8 +138,25 @@ router.post('/google', async (req, res) => {
       );
     } else {
       user = rows[0];
-      await db.query('UPDATE users SET google_id = COALESCE(google_id, $1) WHERE id = $2', [googleId, user.id]);
+      if (isAdmin && (user.role !== 'ADMIN' || user.status !== 'APPROVED')) {
+        const up = await db.query(
+          `UPDATE users SET google_id = COALESCE(google_id, $1), role = 'ADMIN', plan = 'PAID', status = 'APPROVED', approved_at = NOW(), last_login_at = NOW()
+           WHERE id = $2 RETURNING id, email, role, plan, status`,
+          [googleId, user.id]
+        );
+        user = up.rows[0];
+      } else {
+        await db.query('UPDATE users SET google_id = COALESCE(google_id, $1), last_login_at = NOW() WHERE id = $2', [googleId, user.id]);
+      }
     }
+
+    if (user.role !== 'ADMIN' && user.status === 'PENDING') {
+      return res.status(403).json({ error: 'Account created! Your firm setup is pending Admin approval.' });
+    }
+    if (user.role !== 'ADMIN' && user.status === 'SUSPENDED') {
+      return res.status(403).json({ error: 'Your account has been suspended by Admin.' });
+    }
+
     res.json({ token: signToken(user), user });
   } catch (err) {
     console.error('Google Auth Error:', err);

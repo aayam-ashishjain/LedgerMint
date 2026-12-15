@@ -89,8 +89,12 @@ export class LoginComponent implements OnInit {
 
     obs.subscribe({
       next: (res) => {
+        if (res.pending) {
+          this.error = res.message || 'Registration received! Awaiting Admin approval.';
+          return;
+        }
         this.auth.setSession(res.token, res.user);
-        this.router.navigate(['/dashboard']);
+        this.router.navigate([res.user.role === 'ADMIN' ? '/admin' : '/dashboard']);
       },
       error: (err) => this.error = err.error?.error || 'Authentication failed.'
     });
@@ -99,8 +103,12 @@ export class LoginComponent implements OnInit {
   handleGoogle(credential: string) {
     this.api.googleLogin(credential).subscribe({
       next: (res) => {
+        if (res.pending) {
+          this.error = res.message || 'Registration received! Awaiting Admin approval.';
+          return;
+        }
         this.auth.setSession(res.token, res.user);
-        this.router.navigate(['/dashboard']);
+        this.router.navigate([res.user.role === 'ADMIN' ? '/admin' : '/dashboard']);
       },
       error: () => this.error = 'Google sign-in failed.'
     });

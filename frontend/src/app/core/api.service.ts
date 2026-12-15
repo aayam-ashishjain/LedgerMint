@@ -49,8 +49,18 @@ export class ApiService {
   mapPayment(body: any) { return this.http.post<any>(`${this.base}/reconciliation/map`, body); }
 
   // Admin
+  getAdminStats() { return this.http.get<any>(`${this.base}/admin/stats`); }
   getAdminUsers() { return this.http.get<any[]>(`${this.base}/admin/users`); }
+  updateUserStatus(id: string, status: 'PENDING' | 'APPROVED' | 'SUSPENDED') {
+    return this.http.patch<any>(`${this.base}/admin/users/${id}/status`, { status });
+  }
   updateUserPlan(id: string, plan: 'FREE' | 'PAID') {
     return this.http.patch<any>(`${this.base}/admin/users/${id}/plan`, { plan });
+  }
+  resetUserPassword(id: string, new_password: string) {
+    return this.http.post<any>(`${this.base}/admin/users/${id}/reset-password`, { new_password });
+  }
+  deleteUserWithContent(id: string) {
+    return this.http.delete<any>(`${this.base}/admin/users/${id}`);
   }
 }
