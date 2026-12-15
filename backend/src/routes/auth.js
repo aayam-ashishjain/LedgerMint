@@ -32,7 +32,7 @@ router.post('/register', async (req, res) => {
 
     const { rows } = await db.query(
       `INSERT INTO users (email, password_hash, role, plan, status, approved_at, last_login_at)
-       VALUES ($1, $2, $3, $4, $5, CASE WHEN $5 = 'APPROVED' THEN NOW() ELSE NULL END, NOW())
+       VALUES ($1, $2, $3, $4, $5, CASE WHEN $5::varchar = 'APPROVED' THEN NOW() ELSE NULL END, NOW())
        RETURNING id, email, role, plan, status`,
       [normalizedEmail, hash, role, plan, status]
     );

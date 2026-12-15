@@ -49,7 +49,7 @@ router.patch('/users/:id/status', async (req, res) => {
   const { rows } = await db.query(
     `UPDATE users
      SET status = $1,
-         approved_at = CASE WHEN $1 = 'APPROVED' THEN COALESCE(approved_at, NOW()) ELSE approved_at END
+         approved_at = CASE WHEN $1::varchar = 'APPROVED' THEN COALESCE(approved_at, NOW()) ELSE approved_at END
      WHERE id = $2
      RETURNING id, email, status, approved_at`,
     [status, req.params.id]
@@ -65,7 +65,7 @@ router.patch('/users/:id/plan', async (req, res) => {
   }
   const { rows } = await db.query(
     `UPDATE users
-     SET plan = $1, plan_activated_at = CASE WHEN $1 = 'PAID' THEN NOW() ELSE NULL END
+     SET plan = $1, plan_activated_at = CASE WHEN $1::varchar = 'PAID' THEN NOW() ELSE NULL END
      WHERE id = $2
      RETURNING id, email, plan, plan_activated_at`,
     [plan, req.params.id]
