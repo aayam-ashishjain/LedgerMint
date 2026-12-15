@@ -15,14 +15,14 @@ import { AuthService } from './core/auth.service';
             <span class="w-3 h-3 rounded-full bg-mint"></span> LedgerMint
           </a>
           <nav class="space-y-1 text-sm">
+            <a *ngIf="auth.isAdmin()" routerLink="/admin" routerLinkActive="bg-slate-800 text-mint" class="block px-3 py-2 rounded-lg hover:bg-slate-800 text-amberalert">Admin Control</a>  
             <a routerLink="/dashboard" routerLinkActive="bg-slate-800 text-mint" class="block px-3 py-2 rounded-lg hover:bg-slate-800">Dashboard</a>
             <a routerLink="/profile" routerLinkActive="bg-slate-800 text-mint" class="block px-3 py-2 rounded-lg hover:bg-slate-800">Firm Profile and Banks</a>
             <a routerLink="/clients" routerLinkActive="bg-slate-800 text-mint" class="block px-3 py-2 rounded-lg hover:bg-slate-800">Client Master</a>
             <a routerLink="/masters" routerLinkActive="bg-slate-800 text-mint" class="block px-3 py-2 rounded-lg hover:bg-slate-800">Challan and Services</a>
             <a routerLink="/bills" routerLinkActive="bg-slate-800 text-mint" class="block px-3 py-2 rounded-lg hover:bg-slate-800">Invoices and Memos</a>
             <a routerLink="/bills/new" routerLinkActive="bg-slate-800 text-mint" class="block px-3 py-2 rounded-lg hover:bg-slate-800">Raise Bill / Batch</a>
-            <a routerLink="/reconciliation" routerLinkActive="bg-slate-800 text-mint" class="block px-3 py-2 rounded-lg hover:bg-slate-800">Bank Reconciliation</a>
-            <a *ngIf="auth.isAdmin()" routerLink="/admin" routerLinkActive="bg-slate-800 text-mint" class="block px-3 py-2 rounded-lg hover:bg-slate-800 text-amberalert">Admin Control</a>
+            <a routerLink="/reconciliation" routerLinkActive="bg-slate-800 text-mint" class="block px-3 py-2 rounded-lg hover:bg-slate-800">Bank Reconciliation</a>            
           </nav>
         </div>
         <button (click)="auth.logout()" class="w-full py-2 text-xs font-semibold bg-slate-800 rounded-lg hover:bg-slate-700">
