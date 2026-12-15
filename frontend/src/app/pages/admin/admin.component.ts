@@ -12,7 +12,7 @@ import { ApiService } from '../../core/api.service';
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 class="text-2xl font-bold text-obsidian">Admin Control Center</h1>
-          <p class="text-xs text-slate-500">Approve firm setups, manage Free/Paid packages, reset passwords, or purge accounts.</p>
+          <p class="text-xs text-slate-500">Approve firm setups, manage Free/Paid packages, inspect & remove clients or purge entire firm accounts.</p>
         </div>
         <button (click)="exportUsersCsv()" class="px-4 py-2 bg-obsidian text-white text-xs font-semibold rounded-lg hover:bg-slate-800">
           Export Firms CSV
@@ -52,6 +52,7 @@ import { ApiService } from '../../core/api.service';
       </div>
 
       <div *ngIf="notice" class="p-3 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-semibold">{{ notice }}</div>
+      <div *ngIf="error" class="p-3 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold">{{ error }}</div>
 
       <!-- Firms Table -->
       <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto shadow-sm">
@@ -91,7 +92,10 @@ import { ApiService } from '../../core/api.service';
                 </span>
               </td>
               <td class="px-4 py-3 text-xs text-slate-600">
-                Clients: <strong>{{ u.client_count }}</strong> · Qtr Bills: <strong>{{ u.quarter_bills }}</strong> (Total: {{ u.total_bills }})
+                <button (click)="openClients(u)" class="underline font-semibold text-obsidian hover:text-mint">
+                  {{ u.client_count }} Clients
+                </button>
+                · Qtr Bills: <strong>{{ u.quarter_bills }}</strong> (Total: {{ u.total_bills }})
               </td>
               <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap" *ngIf="u.role !== 'ADMIN'">
                 <button *ngIf="u.status !== 'APPROVED'" (click)="setStatus(u, 'APPROVED')"
@@ -106,19 +110,74 @@ import { ApiService } from '../../core/api.service';
                   class="px-2.5 py-1 text-xs font-semibold rounded bg-obsidian text-white hover:bg-slate-800">
                   {{ u.plan === 'PAID' ? 'Set FREE' : 'Set PAID' }}
                 </button>
+                <button (click)="openClients(u)"
+                  class="px-2.5 py-1 text-xs font-semibold rounded border border-slate-300 text-slate-700 hover:bg-slate-100">
+                  Clients
+                </button>
                 <button (click)="resetPwd(u)"
                   class="px-2.5 py-1 text-xs font-semibold rounded border border-slate-300 text-slate-700 hover:bg-slate-100">
                   Reset Pwd
                 </button>
                 <button (click)="deleteAll(u)"
                   class="px-2.5 py-1 text-xs font-semibold rounded bg-rose-600 text-white hover:bg-rose-700">
-                  Delete All
+                  Delete Firm &amp; Data
                 </button>
               </td>
-              <td *ngIf="u.role === 'ADMIN'" class="px-4 py-3 text-right text-xs text-slate-400">Primary Admin</td>
+              <td *ngIf="u.role === 'ADMIN'" class="px-4 py-3 text-right text-xs text-slate-400">
+                <button (click)="openClients(u)" class="px-2.5 py-1 text-xs font-semibold rounded border border-slate-300 text-slate-700 hover:bg-slate-100 mr-2">
+                  Clients
+                </button>
+                Primary Admin
+              </td>
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <!-- Granular Client Inspector Panel -->
+      <div *ngIf="selectedFirm" class="bg-white rounded-xl border-2 border-obsidian p-5 shadow-md space-y-4">
+        <div class="flex items-center justify-between border-b pb-3">
+          <div>
+            <h2 class="text-lg font-bold text-obsidian">
+              Clients under {{ selectedFirm.firm_name || selectedFirm.email }}
+            </h2>
+            <p class="text-xs text-slate-500">Removing a client permanently deletes that client and all their associated bills and reconciliations.</p>
+          </div>
+          <button (click)="selectedFirm = null; firmClients = []" class="px-3 py-1.5 text-xs font-semibold bg-slate-100 rounded-lg hover:bg-slate-200">
+            Close
+          </button>
+        </div>
+
+        <div *ngIf="!firmClients.length" class="text-xs text-slate-400 py-4 text-center">
+          No clients registered under this firm.
+        </div>
+
+        <div *ngIf="firmClients.length" class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+              <tr>
+                <th class="px-3 py-2">Client Name</th>
+                <th class="px-3 py-2">GSTIN</th>
+                <th class="px-3 py-2">Bills</th>
+                <th class="px-3 py-2">Total Billed</th>
+                <th class="px-3 py-2 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr *ngFor="let c of firmClients">
+                <td class="px-3 py-2 font-semibold text-obsidian">{{ c.client_name }}</td>
+                <td class="px-3 py-2 text-xs text-slate-500">{{ c.gstin || '—' }}</td>
+                <td class="px-3 py-2 text-xs">{{ c.bill_count }}</td>
+                <td class="px-3 py-2 font-mono text-xs">₹{{ c.total_billed | number:'1.2-2' }}</td>
+                <td class="px-3 py-2 text-right">
+                  <button (click)="removeClient(c)" class="px-2.5 py-1 text-xs font-semibold rounded bg-rose-600 text-white hover:bg-rose-700">
+                    Remove Client &amp; Bills
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   `
@@ -127,9 +186,12 @@ export class AdminComponent implements OnInit {
   private api = inject(ApiService);
   stats: any = null;
   users: any[] = [];
+  selectedFirm: any = null;
+  firmClients: any[] = [];
   search = '';
   statusFilter = 'ALL';
   notice = '';
+  error = '';
 
   ngOnInit() { this.load(); }
 
@@ -148,39 +210,69 @@ export class AdminComponent implements OnInit {
   }
 
   flash(msg: string) {
+    this.error = '';
     this.notice = msg;
-    setTimeout(() => this.notice = '', 3500);
+    setTimeout(() => this.notice = '', 4000);
   }
 
   setStatus(u: any, status: 'APPROVED' | 'SUSPENDED') {
-    this.api.updateUserStatus(u.id, status).subscribe(() => {
-      this.flash(`${u.email} marked as ${status}.`);
-      this.load();
+    this.api.updateUserStatus(u.id, status).subscribe({
+      next: () => { this.flash(`${u.email} marked as ${status}.`); this.load(); },
+      error: (e) => this.error = e.error?.error || 'Status update failed.'
     });
   }
 
   togglePlan(u: any) {
     const next = u.plan === 'PAID' ? 'FREE' : 'PAID';
-    this.api.updateUserPlan(u.id, next).subscribe(() => {
-      this.flash(`${u.email} switched to ${next} plan.`);
-      this.load();
+    this.api.updateUserPlan(u.id, next).subscribe({
+      next: () => { this.flash(`${u.email} switched to ${next} plan.`); this.load(); },
+      error: (e) => this.error = e.error?.error || 'Plan update failed.'
     });
   }
 
   resetPwd(u: any) {
     const pwd = prompt(`Enter temporary password (min 6 chars) for ${u.email}:`);
     if (!pwd || pwd.length < 6) return;
-    this.api.resetUserPassword(u.id, pwd).subscribe(() => {
-      this.flash(`Password reset for ${u.email}.`);
+    this.api.resetUserPassword(u.id, pwd).subscribe({
+      next: () => this.flash(`Password reset for ${u.email}.`),
+      error: (e) => this.error = e.error?.error || 'Password reset failed.'
+    });
+  }
+
+  openClients(u: any) {
+    this.selectedFirm = u;
+    this.api.getAdminUserClients(u.id).subscribe({
+      next: (rows) => this.firmClients = rows,
+      error: (e) => this.error = e.error?.error || 'Failed to load clients.'
+    });
+  }
+
+  removeClient(c: any) {
+    const ok = confirm(`PERMANENTLY DELETE client "${c.client_name}" and all ${c.bill_count} associated bill(s)? This cannot be undone.`);
+    if (!ok) return;
+    this.api.deleteAdminClient(c.id).subscribe({
+      next: (res) => {
+        this.flash(`Removed client "${res.client_name}" and ${res.bills_removed} bill(s).`);
+        this.openClients(this.selectedFirm);
+        this.load();
+      },
+      error: (e) => this.error = e.error?.error || 'Failed to remove client.'
     });
   }
 
   deleteAll(u: any) {
     const ok = confirm(`PERMANENTLY DELETE ${u.email} (${u.firm_name || 'Firm'}) and ALL their clients, bills, masters, and bank records? This cannot be undone.`);
     if (!ok) return;
-    this.api.deleteUserWithContent(u.id).subscribe(() => {
-      this.flash(`Removed ${u.email} and all associated data.`);
-      this.load();
+    this.api.deleteUserWithContent(u.id).subscribe({
+      next: () => {
+        if (this.selectedFirm?.id === u.id) {
+          this.selectedFirm = null;
+          this.firmClients = [];
+        }
+        this.flash(`Removed ${u.email} and all associated data.`);
+        this.load();
+      },
+      error: (e) => this.error = e.error?.error || 'Failed to delete firm.'
     });
   }
 

@@ -63,4 +63,10 @@ export class ApiService {
   deleteUserWithContent(id: string) {
     return this.http.delete<any>(`${this.base}/admin/users/${id}`);
   }
+  getAdminUserClients(userId: string) {
+    return this.http.get<any[]>(`${this.base}/admin/users/${userId}/clients`);
+  }
+  deleteAdminClient(clientId: string) {
+    return this.http.delete<any>(`${this.base}/admin/clients/${clientId}`);
+  }
 }

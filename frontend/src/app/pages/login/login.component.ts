@@ -112,7 +112,7 @@ export class LoginComponent implements OnInit {
         this.auth.setSession(res.token, res.user);
         this.router.navigate([res.user.role === 'ADMIN' ? '/admin' : '/dashboard']);
       },
-      error: () => this.error = 'Google sign-in failed.'
+      error: (err) => this.error = err.error?.error || 'Google sign-in failed.'
     });
   }
 }

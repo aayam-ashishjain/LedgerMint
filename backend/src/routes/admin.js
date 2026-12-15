@@ -86,7 +86,50 @@ router.post('/users/:id/reset-password', async (req, res) => {
   res.json({ updated: true });
 });
 
-// Permanently remove user access AND wipe all their content (cascades across all tables)
+// List all clients belonging to a specific firm (for granular Admin management)
+router.get('/users/:id/clients', async (req, res) => {
+  const { rows } = await db.query(
+    `SELECT c.id, c.client_name, c.gstin, c.email, c.phone, c.state_code, c.created_at,
+            (SELECT COUNT(*)::int FROM bills b WHERE b.client_id = c.id) AS bill_count,
+            (SELECT COALESCE(SUM(b.total_amount), 0)::numeric(12,2) FROM bills b WHERE b.client_id = c.id) AS total_billed
+     FROM clients c
+     WHERE c.user_id = $1
+     ORDER BY c.client_name ASC`,
+    [req.params.id]
+  );
+  res.json(rows);
+});
+
+// Permanently remove an individual client AND all their bills/reconciliations
+router.delete('/clients/:clientId', async (req, res) => {
+  const client = await db.getClient();
+  try {
+    await client.query('BEGIN');
+    // Delete bills for this client first (cascades bill_items & bill_reconciliations)
+    const billsDeleted = await client.query('DELETE FROM bills WHERE client_id = $1', [req.params.clientId]);
+    const clientDeleted = await client.query(
+      'DELETE FROM clients WHERE id = $1 RETURNING id, client_name',
+      [req.params.clientId]
+    );
+    await client.query('COMMIT');
+    if (!clientDeleted.rowCount) {
+      return res.status(404).json({ error: 'Client not found.' });
+    }
+    res.json({
+      deleted: true,
+      client_name: clientDeleted.rows[0].client_name,
+      bills_removed: billsDeleted.rowCount
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    console.error(err);
+    res.status(500).json({ error: 'Failed to remove client and their content.' });
+  } finally {
+    client.release();
+  }
+});
+
+// Permanently remove a firm/user AND wipe ALL their content across every table
 router.delete('/users/:id', async (req, res) => {
   if (req.params.id === req.user.id) {
     return res.status(400).json({ error: 'You cannot delete your own Admin account.' });
@@ -94,9 +137,21 @@ router.delete('/users/:id', async (req, res) => {
   const client = await db.getClient();
   try {
     await client.query('BEGIN');
-    // Delete bills first because bills.client_id has ON DELETE RESTRICT
+    // Explicit FK-safe purge order
+    await client.query(
+      'DELETE FROM bill_reconciliations WHERE bill_id IN (SELECT id FROM bills WHERE user_id = $1)',
+      [req.params.id]
+    );
+    await client.query(
+      'DELETE FROM bill_items WHERE bill_id IN (SELECT id FROM bills WHERE user_id = $1)',
+      [req.params.id]
+    );
     await client.query('DELETE FROM bills WHERE user_id = $1', [req.params.id]);
-    // Deleting user cascades to firm_profiles, bank_accounts, clients, item_masters, bank_transactions
+    await client.query('DELETE FROM bank_transactions WHERE user_id = $1', [req.params.id]);
+    await client.query('DELETE FROM clients WHERE user_id = $1', [req.params.id]);
+    await client.query('DELETE FROM item_masters WHERE user_id = $1', [req.params.id]);
+    await client.query('DELETE FROM bank_accounts WHERE user_id = $1', [req.params.id]);
+    await client.query('DELETE FROM firm_profiles WHERE user_id = $1', [req.params.id]);
     const result = await client.query('DELETE FROM users WHERE id = $1 RETURNING email', [req.params.id]);
     await client.query('COMMIT');
     if (!result.rowCount) return res.status(404).json({ error: 'User not found.' });
