@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { ApiService } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { environment } from '../../../environments/environment';
@@ -11,14 +11,14 @@ declare const google: any;
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   template: `
     <div class="min-h-screen bg-obsidian flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
         <div class="text-center mb-6">
-          <div class="inline-flex items-center gap-2 text-2xl font-extrabold text-obsidian">
+          <a routerLink="/" class="inline-flex items-center gap-2 text-2xl font-extrabold text-obsidian hover:opacity-80">
             <span class="w-3 h-3 rounded-full bg-mint"></span> LedgerMint
-          </div>
+          </a>
           <p class="text-xs text-slate-500 mt-1">Billing, Reimbursements & Reconciliation for CAs & CSs</p>
         </div>
 
@@ -62,6 +62,7 @@ export class LoginComponent implements OnInit {
   private api = inject(ApiService);
   private auth = inject(AuthService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   isRegister = false;
   firmName = '';
@@ -70,6 +71,7 @@ export class LoginComponent implements OnInit {
   error = '';
 
   ngOnInit() {
+    this.isRegister = this.route.snapshot.queryParamMap.get('mode') === 'register';
     setTimeout(() => {
       if (typeof google !== 'undefined' && google.accounts) {
         google.accounts.id.initialize({
