@@ -4,7 +4,7 @@ const path = require('path');
 const now = new Date();
 const buildId = now.toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
 const payload = {
-  version: '5.0.0',
+  version: '6.0.0',
   buildId,
   builtAt: now.toISOString()
 };
@@ -26,4 +26,4 @@ fs.writeFileSync(
   'utf8'
 );
 
-console.log(`[LedgerMint CacheBuster] Generated buildId: ${buildId}`);
+console.log(`[LedgerZing CacheBuster] Generated buildId: ${buildId}`);

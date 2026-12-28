@@ -1,6 +1,6 @@
 {
-  "name": "ledgermint-frontend",
-  "version": "5.0.0",
+  "name": "ledgerzing-frontend",
+  "version": "6.0.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

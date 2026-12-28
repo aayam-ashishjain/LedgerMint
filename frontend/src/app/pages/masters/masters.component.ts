@@ -30,7 +30,7 @@ import { DataGridComponent, GridColumn } from '../../shared/data-grid.component'
         <button type="submit" class="md:col-span-5 w-fit px-5 py-2 bg-mint text-white text-xs font-semibold rounded-lg">+ Save Master Item</button>
       </form>
 
-      <app-data-grid [rows]="items" [columns]="cols" exportName="ledgermint-masters" (onDelete)="remove($event)"></app-data-grid>
+      <app-data-grid [rows]="items" [columns]="cols" exportName="ledgerzing-masters" (onDelete)="remove($event)"></app-data-grid>
     </div>
   `
 })

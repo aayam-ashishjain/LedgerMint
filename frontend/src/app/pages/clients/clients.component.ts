@@ -32,7 +32,7 @@ import { DataGridComponent, GridColumn } from '../../shared/data-grid.component'
         <button type="submit" class="md:col-span-4 w-fit px-5 py-2 bg-mint text-white text-xs font-semibold rounded-lg">+ Add Client</button>
       </form>
 
-      <app-data-grid [rows]="clients" [columns]="cols" exportName="ledgermint-clients" (onDelete)="remove($event)"></app-data-grid>
+      <app-data-grid [rows]="clients" [columns]="cols" exportName="ledgerzing-clients" (onDelete)="remove($event)"></app-data-grid>
     </div>
   `
 })

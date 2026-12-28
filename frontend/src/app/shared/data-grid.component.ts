@@ -78,7 +78,7 @@ export interface GridColumn {
 export class DataGridComponent {
   @Input() rows: any[] = [];
   @Input() columns: GridColumn[] = [];
-  @Input() exportName = 'ledgermint-export';
+  @Input() exportName = 'ledgerzing-export';
   @Input() showActions = true;
   @Input() showPrint = false;
   @Output() onDelete = new EventEmitter<any>();

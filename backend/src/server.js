@@ -15,7 +15,7 @@ app.use(cors({
 app.use(express.json({ limit: '5mb' }));
 app.use(morgan('dev'));
 
-app.get('/api/health', (req, res) => res.json({ status: 'ok', app: 'LedgerMint API' }));
+app.get('/api/health', (req, res) => res.json({ status: 'ok', app: 'LedgerZing API' }));
 
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/profile', require('./routes/profile'));
@@ -26,5 +26,5 @@ app.use('/api/dashboard', require('./routes/dashboard'));
 app.use('/api/admin', require('./routes/admin'));
 
 app.listen(PORT, () => {
-  console.log(`LedgerMint API running on port ${PORT}`);
+  console.log(`LedgerZing API running on port ${PORT}`);
 });

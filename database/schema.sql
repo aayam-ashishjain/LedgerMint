@@ -1,4 +1,4 @@
--- LedgerMint (Neon PostgreSQL Schema)
+-- LedgerZing (Neon PostgreSQL Schema)
 -- Run this script in your Neon SQL Editor
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";

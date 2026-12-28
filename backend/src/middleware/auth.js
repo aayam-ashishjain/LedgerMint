@@ -52,7 +52,7 @@ async function checkClientQuota(req, res, next) {
   );
   if (rows[0].count + incomingCount > FREE_CLIENT_LIMIT) {
     return res.status(403).json({
-      error: `Free plan limit reached (${FREE_CLIENT_LIMIT} clients max). Contact Admin to upgrade to LedgerMint Pro.`,
+      error: `Free plan limit reached (${FREE_CLIENT_LIMIT} clients max). Contact Admin to upgrade to LedgerZing Pro.`,
       code: 'QUOTA_CLIENTS_EXCEEDED'
     });
   }
@@ -69,7 +69,7 @@ async function checkBillQuota(req, res, next) {
   );
   if (rows[0].count + incomingCount > FREE_QUARTERLY_BILL_LIMIT) {
     return res.status(403).json({
-      error: `Free plan limit reached (${FREE_QUARTERLY_BILL_LIMIT} bills/quarter). Contact Admin to upgrade to LedgerMint Pro.`,
+      error: `Free plan limit reached (${FREE_QUARTERLY_BILL_LIMIT} bills/quarter). Contact Admin to upgrade to LedgerZing Pro.`,
       code: 'QUOTA_BILLS_EXCEEDED'
     });
   }

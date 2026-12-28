@@ -17,7 +17,7 @@ declare const google: any;
       <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-8">
         <div class="text-center mb-6">
           <a routerLink="/" class="inline-flex items-center gap-2 text-2xl font-extrabold text-obsidian hover:opacity-80">
-            <span class="w-3 h-3 rounded-full bg-mint"></span> LedgerMint
+            <span class="w-3 h-3 rounded-full bg-mint"></span> LedgerZing
           </a>
           <p class="text-xs text-slate-500 mt-1">Billing, Reimbursements & Reconciliation for CAs & CSs</p>
         </div>
@@ -49,7 +49,7 @@ declare const google: any;
         <div id="googleBtn" class="flex justify-center"></div>
 
         <p class="text-center text-xs text-slate-600 mt-6">
-          {{ isRegister ? 'Already registered?' : 'New to LedgerMint?' }}
+          {{ isRegister ? 'Already registered?' : 'New to LedgerZing?' }}
           <button (click)="isRegister = !isRegister; error = ''" class="text-mint font-semibold hover:underline ml-1">
             {{ isRegister ? 'Sign In' : 'Register Free' }}
           </button>

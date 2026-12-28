@@ -1,4 +1,4 @@
-# LedgerMint — Full-Stack Billing & Reconciliation for CAs & CSs
+# LedgerZing — Full-Stack Billing & Reconciliation for CAs & CSs
 
 Deployable on **Neon DB (PostgreSQL)** + **Render (Node.js API)** + **Cloudflare Pages (Angular 18)**.
 

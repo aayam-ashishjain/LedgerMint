@@ -14,7 +14,7 @@ import { AuthService } from '../../core/auth.service';
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <a routerLink="/" class="flex items-center gap-2.5 text-xl font-extrabold text-white tracking-tight">
             <span class="w-3.5 h-3.5 rounded-full bg-mint shadow-[0_0_12px_#10B981]"></span>
-            LedgerMint
+            LedgerZing
           </a>
 
           <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
@@ -68,7 +68,7 @@ import { AuthService } from '../../core/auth.service';
                  class="px-7 py-3.5 bg-mint text-obsidian text-sm sm:text-base font-extrabold rounded-xl hover:bg-emerald-400 transition shadow-xl shadow-emerald-500/25">
                 Create Free Account
               </a>
-              <a href="https://wa.me/919315364374?text=Hi%2C%20I%20want%20a%20demo%20of%20LedgerMint%20for%20my%20practice."
+              <a href="https://wa.me/919315364374?text=Hi%2C%20I%20want%20a%20demo%20of%20LedgerZing%20for%20my%20practice."
                  target="_blank" rel="noopener"
                  class="px-6 py-3.5 bg-slate-800 border border-slate-700 text-white text-sm sm:text-base font-bold rounded-xl hover:border-mint hover:text-mint transition">
                 WhatsApp for Live Demo · +91 9315364374
@@ -158,7 +158,7 @@ import { AuthService } from '../../core/auth.service';
             Built Around Real CA & CS Workflows
           </h2>
           <p class="text-sm text-slate-600 mt-3">
-            Generic invoicing tools break the moment you handle statutory challans, reimbursement memos, and net-of-TDS bank credits. LedgerMint handles all of them out of the box.
+            Generic invoicing tools break the moment you handle statutory challans, reimbursement memos, and net-of-TDS bank credits. LedgerZing handles all of them out of the box.
           </p>
         </div>
 
@@ -167,7 +167,7 @@ import { AuthService } from '../../core/auth.service';
             <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 font-extrabold flex items-center justify-center mb-4">01</div>
             <h3 class="text-lg font-bold text-obsidian">Tax Invoices & Reimbursement Memos</h3>
             <p class="text-sm text-slate-600 mt-2">
-              Maintain separate firm bank accounts for professional fees and out-of-pocket reimbursements. LedgerMint prints the right bank block automatically on every bill.
+              Maintain separate firm bank accounts for professional fees and out-of-pocket reimbursements. LedgerZing prints the right bank block automatically on every bill.
             </p>
           </div>
 
@@ -275,7 +275,7 @@ import { AuthService } from '../../core/auth.service';
             </span>
             <div>
               <span class="px-3 py-1 text-xs font-bold bg-mint/20 text-mint rounded-full">UNLIMITED PRACTICE</span>
-              <h3 class="text-2xl font-extrabold mt-4">LedgerMint Pro</h3>
+              <h3 class="text-2xl font-extrabold mt-4">LedgerZing Pro</h3>
               <p class="text-4xl font-extrabold text-mint mt-2">Unlimited <span class="text-sm font-normal text-slate-300">Access</span></p>
               <ul class="mt-6 space-y-3 text-sm text-slate-200">
                 <li>✓ <strong>Unlimited</strong> Clients & Master Items</li>
@@ -285,7 +285,7 @@ import { AuthService } from '../../core/auth.service';
                 <li>✓ Priority WhatsApp Onboarding & Support</li>
               </ul>
             </div>
-            <a href="https://wa.me/919315364374?text=Hi%2C%20I%20would%20like%20to%20activate%20LedgerMint%20Pro."
+            <a href="https://wa.me/919315364374?text=Hi%2C%20I%20would%20like%20to%20activate%20LedgerZing%20Pro."
                target="_blank" rel="noopener"
                class="mt-8 block text-center py-3 rounded-xl bg-mint text-obsidian font-extrabold text-sm hover:bg-emerald-400 transition">
               Activate Pro via WhatsApp
@@ -317,7 +317,7 @@ import { AuthService } from '../../core/auth.service';
       <!-- Footer -->
       <footer class="bg-obsidian text-slate-400 py-8 text-center text-xs">
         <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p class="font-semibold text-white">LedgerMint · Billing & Reconciliation for CAs, CSs & Professionals</p>
+          <p class="font-semibold text-white">LedgerZing · Billing & Reconciliation for CAs, CSs & Professionals</p>
           <p>Support & Demo: <a href="tel:+919315364374" class="text-mint font-semibold hover:underline">+91 9315364374</a></p>
         </div>
       </footer>

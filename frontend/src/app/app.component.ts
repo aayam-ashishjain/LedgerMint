@@ -13,7 +13,7 @@ import { CacheBusterService } from './core/cache-buster.service';
       <aside class="no-print w-60 bg-obsidian text-slate-200 flex flex-col justify-between p-4">
         <div>
           <a routerLink="/" class="flex items-center gap-2 text-xl font-extrabold text-white px-2 py-3 mb-4">
-            <span class="w-3 h-3 rounded-full bg-mint"></span> LedgerMint
+            <span class="w-3 h-3 rounded-full bg-mint"></span> LedgerZing
           </a>
           <nav class="space-y-1 text-sm">
             <a routerLink="/dashboard" routerLinkActive="bg-slate-800 text-mint" class="block px-3 py-2 rounded-lg hover:bg-slate-800">Dashboard</a>

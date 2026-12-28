@@ -18,7 +18,7 @@ import { DataGridComponent, GridColumn } from '../../shared/data-grid.component'
         [rows]="bills"
         [columns]="cols"
         [showPrint]="true"
-        exportName="ledgermint-bills"
+        exportName="ledgerzing-bills"
         (onPrint)="printBill($event)"
         (onDelete)="deleteBill($event)"
       ></app-data-grid>

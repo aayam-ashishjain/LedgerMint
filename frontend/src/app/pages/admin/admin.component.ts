@@ -286,7 +286,7 @@ export class AdminComponent implements OnInit {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'ledgermint-firms.csv';
+    a.download = 'ledgerzing-firms.csv';
     a.click();
     URL.revokeObjectURL(url);
   }

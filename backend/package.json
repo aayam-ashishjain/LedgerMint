@@ -1,7 +1,7 @@
 {
-  "name": "ledgermint-backend",
+  "name": "ledgerzing-backend",
   "version": "1.0.0",
-  "description": "LedgerMint REST API for CAs, CSs & Professionals",
+  "description": "LedgerZing REST API for CAs, CSs & Professionals",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
